@@ -110,7 +110,18 @@ void DrawHud()
         else {
             highlight = 0.0f;
         }
+        if (!unlocked && i == Bonbon) { // CHANGED: a locked Bonbon card is highlighted blue instead of gray
+            grayness = 0.0f; // CHANGED: no gray on this card
+            highlightColor = glm::vec3(0.2f, 0.45f, 1.0f); // CHANGED: blue
+            highlight = 0.6f; // CHANGED: how strong the blue is
+        }
+        else if (!unlocked && i == Chocolate) { // CHANGED: a locked Chocolate card is highlighted red instead of gray
+            grayness = 0.0f; // CHANGED: no gray on this card
+            highlightColor = glm::vec3(1.0f, 0.15f, 0.15f); // CHANGED: red
+            highlight = 0.6f; // CHANGED: how strong the red is
+        }
         Rect(CardX(i), CardY, CardW, CardH, glm::vec3(1.0f, 0.93f, 0.8f), 0.0f, highlight);
+        highlightColor = glm::vec3(1.0f, 1.0f, 0.0f); // CHANGED: back to yellow so shelves, menus and hover keep their yellow highlight
         DrawCandy((CandyType)i, CardX(i), CardY - 0.07f, 0.55f, 0.0f, 1.0f);
         SugarCube(CardX(i) - 0.07f, CardY - 0.1f, 0.035f);
         Text(std::to_string(CandyCost[i]), CardX(i) + 0.04f, CardY - 0.1f, 0.009f, glm::vec3(0.3f, 0.15f, 0.1f));

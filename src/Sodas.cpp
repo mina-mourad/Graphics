@@ -10,7 +10,6 @@ const int WaveSize[3] = { 3, 5, 10 };
 static int spawned = 0;
 static float spawnTimer = 2.0f;
 static bool betweenWaves = false;
-static std::vector<float> sodaDir;   // NEW: one direction per soda, same order as the sodas list (-1 = left, +1 = right)
 const float AttackTime = 0.35f;
 const glm::vec3 Black(0.1f), White(1.0f);
 
@@ -18,8 +17,7 @@ void ResetWaves() {
     spawned = 0; 
     spawnTimer = 2.0f; 
     wave = 1; 
-    betweenWaves = false; 
-    sodaDir.clear();                 // NEW
+    betweenWaves = false;
 }
 
 bool UpdateWaves(float dt)
@@ -54,7 +52,6 @@ bool UpdateWaves(float dt)
                 type = (SodaType)(spawned % 3);
             }
             sodas.push_back({ type, rand() % Lanes, SpawnX, SodaHp[type], 0.3f, 0, 0 });
-            sodaDir.push_back(-1.0f);          // NEW: starts walking left
             if (spawned == 0) 
             {
                 PlaySound("wave");
@@ -116,16 +113,12 @@ bool UpdateSodas(float dt)
         Candy* blocker = CandyInFront(s, Touch);
         if (blocker == nullptr)
         {
-            s.x += SodaSpeed[s.type] * sodaDir[i] * dt;     // CHANGED (was: s.x -= SodaSpeed[s.type] * dt;)
+            s.x -= SodaSpeed[s.type] * dt; // CHANGED: sodas only walk left toward the jar again (no more back and forth)
         }
 
-        if (s.x <= BaseX)                                    // CHANGED
+        if (s.x <= BaseX)
         {
-            sodaDir[i] = 1.0f;                               // was: reachedJar = true;
-        }
-        if (s.x >= SpawnX)                                   // NEW
-        {
-            sodaDir[i] = -1.0f;
+            reachedJar = true; // CHANGED: a soda reaching the jar ends the game again (instead of turning around)
         }
 
         if (s.cooldown <= 0)
@@ -170,7 +163,6 @@ bool UpdateSodas(float dt)
             cubes.push_back({sodas[i].lane,sodas[i].x, SodaSugar[sodas[i].type]});
             PlaySound("defeated");
             sodas.erase(sodas.begin() + i);
-            sodaDir.erase(sodaDir.begin() + i);              // NEW
             i--;
         }
     }

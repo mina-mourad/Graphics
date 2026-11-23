@@ -11,5 +11,6 @@ void Triangles(int start, int count, float x, float y, float size, glm::vec3 col
 
 extern float redness;
 extern float grayness;
+extern glm::vec3 highlightColor; // CHANGED: lets other files (Hud.cpp) pick the highlight color
 
 extern glm::mat4 model;
